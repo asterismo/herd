@@ -1,6 +1,6 @@
 <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
  "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
-<!-- Herd Desktop Suite: junta los siete programas en la categoría «Herd».
+<!-- Herd Desktop Suite: junta los ocho programas en la categoría «Herd».
      Va en /etc/xdg/menus/applications-merged/ y, como cada menú lee la
      carpeta NOMBRE-merged que tiene al lado, también en
      xfce-applications-merged/ (XFCE) y lxde-applications-merged/ (LXDE).
@@ -18,6 +18,7 @@
       <Filename>crowfiler.desktop</Filename>
       <Filename>owledit.desktop</Filename>
       <Filename>dogreader.desktop</Filename>
+      <Filename>batradio.desktop</Filename>
     </Include>
   </Menu>
 </Menu>

@@ -9,10 +9,10 @@
 herd: herd (Herd Desktop Suite: la categoria Herd del menu)
 herd:
 herd: Junta en una categoria "Herd" del menu (XFCE, LXDE y WindowMaker) a
-herd: los siete programas de la manada: LynxView, RhinoChat, PelicanMail,
-herd: OtterNews, CrowFiler, OwlEdit y DogReader, y trae el instalador
-herd: herd-install.sh. Los programas van en sus propios paquetes
-herd: (herd-install.sh --package los arma).
+herd: los ocho programas de la manada: LynxView, RhinoChat, PelicanMail,
+herd: OtterNews, CrowFiler, OwlEdit, DogReader y BatRadio, y trae el
+herd: instalador herd-install.sh. Los programas van en sus propios
+herd: paquetes (herd-install.sh --package los arma).
 herd:
 herd: Homepage: https://github.com/asterismo/herd
 herd:

@@ -5,5 +5,6 @@
   ("OtterNews", EXEC, "otternews"),
   ("CrowFiler", EXEC, "crowfiler"),
   ("OwlEdit", EXEC, "owledit"),
-  ("DogReader", EXEC, "dogreader")
+  ("DogReader", EXEC, "dogreader"),
+  ("BatRadio", EXEC, "batradio")
 )

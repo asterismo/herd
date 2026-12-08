@@ -1,7 +1,7 @@
 #!/bin/bash
 # Slackware build script para cualquier programa de la manada (Herd Desktop
-# Suite): lynxview, rhinochat, pelicanmail, otternews, crowfiler, owledit y
-# dogreader. Sirve para Slackware 15.0 de 32 bits (i586/i686) y 64 bits
+# Suite): lynxview, rhinochat, pelicanmail, otternews, crowfiler, owledit,
+# dogreader y batradio. Sirve para Slackware 15.0 de 32 bits (i586/i686) y 64 bits
 # (x86_64). Arma un paquete .txz que se instala con installpkg (o
 # upgradepkg) y se quita con removepkg.
 #
@@ -44,7 +44,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PRGNAM=${PRGNAM:-$1}
 case "$PRGNAM" in
-  lynxview|rhinochat|pelicanmail|otternews|crowfiler|owledit|dogreader) ;;
+  lynxview|rhinochat|pelicanmail|otternews|crowfiler|owledit|dogreader|batradio) ;;
   *) echo "herd-app.SlackBuild: PRGNAM tiene que ser uno de la manada (lynxview, rhinochat, ...)" >&2
      exit 1 ;;
 esac

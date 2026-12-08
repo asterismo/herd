@@ -10,7 +10,7 @@
    |-----handy-ruler------------------------------------------------------|
 APP: @APP@ (de la manada Herd Desktop Suite)
 APP:
-APP: Uno de los siete programas chicos y rapidos de Herd Desktop Suite,
+APP: Uno de los ocho programas chicos y rapidos de Herd Desktop Suite,
 APP: escritos en C con GTK+ 2, con el mismo aspecto retro (iconos al
 APP: estilo GNUstep / WindowMaker) y las mismas traducciones. Andan bien
 APP: en maquinas viejas y en Slackware 15.0 de 32 bits.

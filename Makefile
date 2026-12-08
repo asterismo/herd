@@ -1,7 +1,7 @@
 # Herd Desktop Suite: lo mismo que herd-install.sh, con make, como en cada
 # programa de la manada.
 #
-#   make                  baja y compila los siete programas
+#   make                  baja y compila los ocho programas
 #   make install          los compila y los instala (PREFIX=/usr/local)
 #   make uninstall        desinstala solo los programas (y el menú «Herd»)
 #   make update           trae lo último y reinstala lo que cambió
