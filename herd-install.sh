@@ -15,6 +15,9 @@
 #   download     solo baja el código (tarballs), para instalar sin conexión
 #   list         la manada y qué hay instalado
 #   menu         instala solo la categoría «Herd» del menú
+#   defaults     deja los programas como predeterminados: imágenes con
+#                LynxView, texto con OwlEdit, carpetas con CrowFiler...
+#                (con --undo vuelve a los que había antes)
 #
 # Opciones:
 #   --prefix DIR   dónde instalar (por defecto /usr/local)
@@ -31,6 +34,9 @@
 #   --jobs N       compilar con make -jN (por defecto 1, para poca RAM)
 #   --destdir DIR  instalar en DIR/PREFIX (para armar paquetes a mano)
 #   --no-menu      no instalar la categoría «Herd» del menú
+#   --defaults     al terminar de instalar, dejarlos como predeterminados
+#   --system       con defaults: para todos los usuarios (en /etc/xdg)
+#   --undo         con defaults: volver a los predeterminados de antes
 #   --force        con update: reinstalar aunque no haya cambios
 #   -y, --yes      no preguntar nada (todos los programas)
 #   -h, --help
@@ -60,6 +66,9 @@ SRC=${HERD_SRC:-${XDG_CACHE_HOME:-$HOME/.cache}/herd}
 OFFLINE=no
 JOBS=1
 MENU=yes
+DEFAULTS=ask
+DEF_SYSTEM=no
+DEF_UNDO=no
 FORCE=no
 YES=no
 WANTED=
@@ -70,7 +79,7 @@ die()  { printf '\nError: %s\n' "$*" >&2; exit 1; }
 hr()   { say ""; say "== $*"; }
 
 usage() {
-    sed -n '3,44p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,51p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -78,7 +87,7 @@ need_arg() { [ -n "$2" ] || die "$1 necesita un valor (ver --help)"; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        install|build|update|uninstall|check|download|list|menu) ACTION=$1 ;;
+        install|build|update|uninstall|check|download|list|menu|defaults) ACTION=$1 ;;
         --prefix)   need_arg "$1" "$2"; PREFIX=$2; shift ;;
         --prefix=*) PREFIX=${1#--prefix=} ;;
         --destdir)  need_arg "$1" "$2"; DESTDIR=$2; shift ;;
@@ -95,6 +104,9 @@ while [ $# -gt 0 ]; do
         --package)  PACKAGE=yes ;;
         --offline)  OFFLINE=yes ;;
         --no-menu)  MENU=no ;;
+        --defaults) DEFAULTS=yes ;;
+        --system)   DEF_SYSTEM=yes ;;
+        --undo)     DEF_UNDO=yes ;;
         --force)    FORCE=yes ;;
         -y|--yes)   YES=yes ;;
         -h|--help)  usage ;;
@@ -341,6 +353,12 @@ choose_apps() {
         return ;;
     check|download|list|menu)
         APPS=$ALL_APPS
+        return ;;
+    defaults)
+        APPS=
+        for a in $ALL_APPS; do
+            [ -n "$(installed_where "$a")" ] && APPS="$APPS $a"
+        done
         return ;;
     esac
     APPS=$ALL_APPS
@@ -837,6 +855,191 @@ uninstall_menu() {
     return 0
 }
 
+# ---- programas predeterminados ----------------------------------------
+# Cada programa queda como predeterminado para los tipos de archivo que
+# declara en su lanzador (MimeType=): imágenes LynxView, texto OwlEdit,
+# carpetas CrowFiler, .eml PelicanMail, PDF DogReader. Se escribe en
+# mimeapps.list (el estándar de freedesktop: lo leen xdg-open, XFCE, LXDE y
+# los diálogos «Abrir con»). En XFCE, además, CrowFiler queda como
+# administrador de archivos de «Aplicaciones preferidas» (helpers.rc).
+# Lo que había antes se anota, y defaults --undo lo vuelve a poner.
+
+desktop_file() {   # el .desktop instalado de un programa
+    for d in "$DESTDIR$PREFIX/share/applications" /usr/share/applications /usr/local/share/applications \
+             "${XDG_DATA_HOME:-$HOME/.local/share}/applications"; do
+        [ -f "$d/$1.desktop" ] && { printf '%s\n' "$d/$1.desktop"; return 0; }
+    done
+    return 1
+}
+
+# mimeapps_edit ARCHIVO PARES ANTES: deja en [Default Applications] los
+# pares «tipo valor» de PARES (valor vacío = sacar la línea) y anota en
+# ANTES lo que había («tipo<TAB>valor»). El resultado sale por stdout.
+mimeapps_edit() {
+    { [ -f "$1" ] && cat "$1"; } | awk -v pairs="$2" -v prevout="$3" '
+    BEGIN { while ((getline l < pairs) > 0) { split(l, a, " "); want[a[1]] = a[2]; order[++n] = a[1] }
+            printf "" > prevout }
+    function flush(   i, m) {
+        for (i = 1; i <= n; i++) { m = order[i]; if (want[m] != "") print m "=" want[m] }
+        done = 1
+    }
+    /^\[/ { if (insec && !done) flush()
+            insec = ($0 == "[Default Applications]"); if (insec) seen = 1
+            print; next }
+    insec && /=/ { k = $0; sub(/=.*/, "", k)
+                   if (k in want) { v = $0; sub(/^[^=]*=/, "", v); print k "\t" v > prevout; next } }
+    { print }
+    END { if (insec && !done) flush()
+          else if (!seen) { if (NR) print ""; print "[Default Applications]"; flush() } }'
+}
+
+def_paths() {
+    if [ $DEF_SYSTEM = yes ]; then
+        MIMEAPPS=/etc/xdg/mimeapps.list
+        DEF_RECORD=/etc/xdg/herd-defaults
+    else
+        MIMEAPPS=${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list
+        DEF_RECORD=${XDG_CONFIG_HOME:-$HOME/.config}/herd/defaults
+    fi
+    HELPERS_RC=${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/helpers.rc
+    HELPER_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/xfce4/helpers
+}
+
+put_file() {   # put_file ORIGEN DESTINO (con root si hace falta)
+    if need_root_for "$2"; then
+        as_root sh -c "mkdir -p '$(dirname "$2")' && cat '$1' > '$2' && chmod 644 '$2'" >/dev/null
+    else
+        run mkdir -p "$(dirname "$2")"
+        [ $DRY = yes ] || cat "$1" > "$2"
+    fi
+}
+
+drop_file() {
+    [ -e "$1" ] || return 0
+    if need_root_for "$1"; then as_root rm -f "$1"; else run rm -f "$1"; fi
+}
+
+# ¿está XFCE? (para el administrador de archivos de «Aplicaciones preferidas»)
+have_xfce() {
+    command -v exo-open >/dev/null 2>&1 || command -v xfce4-session >/dev/null 2>&1
+}
+
+xfce_helper() {
+    printf '%s\n' '[Desktop Entry]' 'NoDisplay=true' 'Version=1.0' 'Encoding=UTF-8' \
+        'Type=X-XFCE-Helper' 'X-XFCE-Category=FileManager' 'X-XFCE-Commands=crowfiler' \
+        'X-XFCE-CommandsWithParameter=crowfiler "%s"' 'Icon=crowfiler' 'Name=CrowFiler'
+}
+
+set_defaults() {   # set_defaults PROGRAMA...
+    def_paths
+    if [ "$(id -u)" -eq 0 ] && [ $DEF_SYSTEM = no ] && [ -n "${SUDO_USER:-}" ]; then
+        warn "estás como root (sudo): los predeterminados quedarían para root. Corré"
+        warn "«sh herd-install.sh defaults» con tu usuario, o usá --system para todos."
+        return 1
+    fi
+    if [ $DEF_SYSTEM = yes ]; then
+        hr "Programas predeterminados, para todos los usuarios ($MIMEAPPS)"
+    else
+        hr "Programas predeterminados ($MIMEAPPS)"
+    fi
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/herd-def.XXXXXX") || return 1
+    : > "$tmp/pairs"
+    if [ -f "$DEF_RECORD" ]; then cat "$DEF_RECORD" > "$tmp/record"; else : > "$tmp/record"; fi
+    for a in "$@"; do
+        app_info "$a"
+        f=$(desktop_file "$a") || { say "  $NAME: no está instalado"; continue; }
+        types=$(sed -n 's/^MimeType=//p' "$f" | head -n 1 | tr ';' ' ')
+        if [ -z "$types" ]; then
+            say "  $NAME: no abre tipos de archivo, no hay nada que cambiar"
+            continue
+        fi
+        n=0
+        for t in $types; do printf '%s %s.desktop\n' "$t" "$a" >> "$tmp/pairs"; n=$((n + 1)); done
+        case "$a" in
+            lynxview)    what="imágenes" ;;
+            owledit)     what="texto y código" ;;
+            crowfiler)   what="carpetas" ;;
+            pelicanmail) what="correos guardados (.eml)" ;;
+            dogreader)   what="PDF" ;;
+            *)           what="sus archivos" ;;
+        esac
+        if [ $n -eq 1 ]; then say "  $NAME: $what"; else say "  $NAME: $what ($n tipos)"; fi
+    done
+    if [ -s "$tmp/pairs" ]; then
+        mimeapps_edit "$MIMEAPPS" "$tmp/pairs" "$tmp/prev" > "$tmp/new"
+        # se anota lo que había, solo la primera vez que se cambia cada tipo
+        while IFS='	' read -r t v; do
+            grep -q "^mime	$t	" "$tmp/record" || printf 'mime\t%s\t%s\n' "$t" "$v" >> "$tmp/record"
+        done < "$tmp/prev"
+        while read -r t _d; do
+            grep -q "^mime	$t	" "$tmp/record" || printf 'mime\t%s\t\n' "$t" >> "$tmp/record"
+        done < "$tmp/pairs"
+        say "  \$ (escribir $MIMEAPPS; lo de antes queda anotado en $DEF_RECORD)"
+        put_file "$tmp/new" "$MIMEAPPS"
+    fi
+    # XFCE: CrowFiler como administrador de archivos
+    if in_list crowfiler "$*" && desktop_file crowfiler >/dev/null && have_xfce && [ $DEF_SYSTEM = no ]; then
+        say "  XFCE: CrowFiler como administrador de archivos («Aplicaciones preferidas»)"
+        xfce_helper > "$tmp/helper"
+        put_file "$tmp/helper" "$HELPER_DIR/crowfiler.desktop"
+        prev=$(sed -n 's/^FileManager=//p' "$HELPERS_RC" 2>/dev/null | head -n 1)
+        grep -q '^xfce	FileManager	' "$tmp/record" || printf 'xfce\tFileManager\t%s\n' "$prev" >> "$tmp/record"
+        { [ -f "$HELPERS_RC" ] && grep -v '^FileManager=' "$HELPERS_RC"; echo "FileManager=crowfiler"; } > "$tmp/helpers"
+        put_file "$tmp/helpers" "$HELPERS_RC"
+    fi
+    [ -s "$tmp/record" ] && put_file "$tmp/record" "$DEF_RECORD"
+    rm -rf "$tmp"
+    [ $DEF_SYSTEM = yes ] && say "  (lo que cada usuario elija en su ~/.config/mimeapps.list tiene prioridad)"
+    say "  Para volver a como estaba:  sh herd-install.sh defaults --undo"
+    return 0
+}
+
+undo_defaults() {   # undo_defaults [PROGRAMA...]  (sin programas: todos)
+    def_paths
+    [ -f "$DEF_RECORD" ] || { say "No hay predeterminados de Herd para deshacer ($DEF_RECORD)."; return 0; }
+    hr "Volviendo a los programas predeterminados de antes"
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/herd-def.XXXXXX") || return 1
+    : > "$tmp/pairs"; : > "$tmp/keep"
+    { [ -f "$MIMEAPPS" ] && cat "$MIMEAPPS"; } \
+        | awk '/^\[/ { s = ($0 == "[Default Applications]"); next } s && /=/ { print }' > "$tmp/cur"
+    while IFS='	' read -r kind key prev; do
+        case "$kind" in
+        mime)
+            now=$(awk -v k="$key" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$tmp/cur")
+            app=${now%%.desktop*}
+            if [ $# -gt 0 ] && ! in_list "$app" "$*"; then
+                printf '%s\t%s\t%s\n' "$kind" "$key" "$prev" >> "$tmp/keep"; continue
+            fi
+            # solo si sigue siendo uno de la manada (si después elegiste otro, se respeta)
+            is_app "$app" && printf '%s %s\n' "$key" "$prev" >> "$tmp/pairs" ;;
+        xfce)
+            if [ $# -gt 0 ] && ! in_list crowfiler "$*"; then
+                printf '%s\t%s\t%s\n' "$kind" "$key" "$prev" >> "$tmp/keep"; continue
+            fi
+            if [ "$(sed -n 's/^FileManager=//p' "$HELPERS_RC" 2>/dev/null)" = crowfiler ]; then
+                { grep -v '^FileManager=' "$HELPERS_RC"; [ -n "$prev" ] && echo "FileManager=$prev"; } > "$tmp/helpers"
+                say "  XFCE: administrador de archivos ${prev:-el de siempre}"
+                put_file "$tmp/helpers" "$HELPERS_RC"
+            fi
+            drop_file "$HELPER_DIR/crowfiler.desktop" ;;
+        esac
+    done < "$DEF_RECORD"
+    if [ -s "$tmp/pairs" ]; then
+        n=$(wc -l < "$tmp/pairs" | tr -d ' ')
+        if [ "$n" -eq 1 ]; then w="tipo de archivo vuelve"; else w="tipos de archivo vuelven"; fi
+        say "  $n $w a lo de antes, en $MIMEAPPS"
+        mimeapps_edit "$MIMEAPPS" "$tmp/pairs" "$tmp/prev" > "$tmp/new"
+        put_file "$tmp/new" "$MIMEAPPS"
+    fi
+    if [ -s "$tmp/keep" ]; then
+        put_file "$tmp/keep" "$DEF_RECORD"
+    else
+        drop_file "$DEF_RECORD"
+        [ $DEF_SYSTEM = no ] && [ $DRY = no ] && rmdir "$(dirname "$DEF_RECORD")" 2>/dev/null
+    fi
+    rm -rf "$tmp"
+}
+
 # ---- las acciones ------------------------------------------------------
 say "Herd Desktop Suite $HERD_VERSION - $DISTRO_NAME ($ARCH, $BITS bits)"
 [ $DRY = yes ] && say "(--dry-run: solo muestro lo que haría)"
@@ -991,6 +1194,17 @@ menu)
     install_menu
     exit 0 ;;
 
+defaults)
+    if [ $DEF_UNDO = yes ]; then
+        # shellcheck disable=SC2086
+        undo_defaults $WANTED
+    else
+        [ -n "$APPS" ] || { say "No hay ningún programa de la manada instalado."; exit 0; }
+        # shellcheck disable=SC2086
+        set_defaults $APPS
+    fi
+    exit $? ;;
+
 check)
     fetch_all
     report_deps
@@ -1029,6 +1243,13 @@ uninstall)
         esac
     done
     [ $DRY = no ] && uninstall_menu
+    # si eran predeterminados, vuelve a los de antes (si no, XFCE se quedaría
+    # sin administrador de archivos, por ejemplo)
+    def_paths
+    if [ -n "$DONE" ] && [ -f "$DEF_RECORD" ] && [ $DRY = no ]; then
+        # shellcheck disable=SC2086
+        undo_defaults $DONE
+    fi
     say ""
     say "Tu configuración (~/.config/PROGRAMA y compañía) no se toca: cada programa"
     say "tiene ./uninstall.sh --purge en su código para borrarla."
@@ -1112,6 +1333,22 @@ install|build|update)
     if [ $PACKAGE = yes ] && [ -n "$BUILT" ]; then
         say ""
         say "Los paquetes quedaron en $OUTPUT; se quitan con removepkg (o con «uninstall»)."
+    fi
+    if [ "$ACTION" = install ] && [ -n "$BUILT" ] && [ -z "$DESTDIR" ]; then
+        if [ $DEFAULTS = ask ] && [ $YES = no ] && [ -t 0 ] && [ $DRY = no ]; then
+            say ""
+            say "¿Los dejo como programas predeterminados (imágenes con LynxView, texto"
+            printf 'con OwlEdit, carpetas con CrowFiler...)? Se puede deshacer. [s/N] '
+            read -r ans || ans=
+            case "$ans" in s|S|si|sí|y|Y|yes) DEFAULTS=yes ;; esac
+        fi
+        if [ $DEFAULTS = yes ]; then
+            # shellcheck disable=SC2086
+            set_defaults $BUILT
+        elif [ $DEFAULTS = ask ]; then
+            say ""
+            say "Para dejarlos como programas predeterminados:  sh herd-install.sh defaults"
+        fi
     fi
     summary
     exit $? ;;

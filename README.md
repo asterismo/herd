@@ -102,6 +102,7 @@ sh herd-install.sh [ACCIÓN] [OPCIONES] [PROGRAMA...]
 | `download` | baja los tarballs, para instalar después sin conexión |
 | `list` | qué hay instalado, con qué versión y desde qué commit |
 | `menu` | instala solo la categoría «Herd» del menú |
+| `defaults` | los deja como programas predeterminados (ver abajo); `defaults --undo` vuelve a los de antes |
 
 | Opción | Qué hace |
 |---|---|
@@ -115,6 +116,8 @@ sh herd-install.sh [ACCIÓN] [OPCIONES] [PROGRAMA...]
 | `--offline` | no usar la red: solo lo que ya está bajado |
 | `--destdir DIR` | instalar en `DIR/PREFIX`, para armar paquetes a mano |
 | `--no-menu` | sin la categoría «Herd» |
+| `--defaults` | al terminar de instalar, dejarlos como predeterminados (si no, pregunta) |
+| `--system` / `--undo` | con `defaults`: para todos los usuarios / volver a los de antes |
 | `--force` | con `update`, reinstalar aunque no haya cambios |
 | `-y` | no preguntar nada |
 
@@ -249,6 +252,43 @@ Accesorios, Sistema), los siete quedan juntos en una categoría **Herd**:
   `cat /usr/local/share/herd/wmaker-menu`. Si preferís que WindowMaker lea
   todos los lanzadores, `wmmenugen -parser:xdg /usr/local/share/applications`.
 
+## Programas predeterminados
+
+Al terminar de instalar, el instalador pregunta si querés que la manada
+quede como predeterminada (o lo hace solo con `--defaults`). También se
+puede hacer después, en cualquier momento:
+
+```sh
+sh herd-install.sh defaults          # todos los instalados
+sh herd-install.sh defaults owledit  # solo OwlEdit
+sh herd-install.sh defaults --undo   # volver a los de antes
+```
+
+Cada programa queda para los tipos de archivo que declara en su lanzador:
+
+| Programa | Abre |
+|---|---|
+| LynxView | imágenes (JPEG, PNG, GIF, WebP, TIFF, SVG…) |
+| OwlEdit | texto y código (C, Python, shell, Markdown, HTML, JSON…) |
+| CrowFiler | carpetas; en XFCE, además, queda como administrador de archivos en *Aplicaciones preferidas* |
+| PelicanMail | correos guardados (`.eml`) |
+| DogReader | PDF (cuando esté publicado) |
+
+RhinoChat y OtterNews no abren archivos, así que no cambian nada.
+
+Se escribe en `~/.config/mimeapps.list`, el archivo estándar que leen
+XFCE, LXDE, `xdg-open` y los «Abrir con» (en XFCE, el administrador de
+archivos va en `~/.config/xfce4/helpers.rc`). Es para tu usuario y no pide
+root; con `--system` va en `/etc/xdg/mimeapps.list`, para todos, aunque lo
+que cada uno elija en el suyo tiene prioridad.
+
+Antes de cambiar nada anota lo que había (en `~/.config/herd/defaults`), y
+`defaults --undo` lo vuelve a poner tal cual: si tenías Thunar, vuelve
+Thunar. Si después de `defaults` elegiste otro programa para algún tipo,
+`--undo` lo respeta. Y si desinstalás un programa de la manada, sus tipos
+vuelven solos a lo de antes (así XFCE no se queda sin administrador de
+archivos, por ejemplo).
+
 ## Máquinas viejas
 
 - Compila de a un programa y de a un archivo (`make -j1`); con más memoria,
@@ -262,7 +302,8 @@ Accesorios, Sistema), los siete quedan juntos en una categoría **Herd**:
 - **Ubuntu 24.04**, desde cero (sin git ni compilador): `sh
   herd-install.sh --deps` instala git y las dependencias con apt, y
   compila e instala los seis publicados; la categoría «Herd» aparece en los
-  menús de XFCE y LXDE. También `update`, `uninstall`, `--dry-run`, `make`
+  menús de XFCE y LXDE. `defaults` y `defaults --undo`, comprobados con
+  `xdg-mime`, sobre asociaciones anteriores (eog, gedit, Thunar). También `update`, `uninstall`, `--dry-run`, `make`
   / `make install` / `make uninstall`, y `--offline --prefix ~/.local`
   (sin red, sin git y sin root) con los tarballs de `download`.
 - **Slackware 15.0**: revisado a mano y simulado (con `makepkg`,
