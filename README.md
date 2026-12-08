@@ -27,9 +27,10 @@ Slackware y juntarlos en una categoría **Herd** del menú.
 
 Todos se compilan e instalan igual (`make`, `make install`,
 `make uninstall`), así que el instalador los trata a todos igual.
-DogReader todavía está en desarrollo: mientras su `main` no tenga código
-para compilar (o si no compila), el instalador lo saltea y sigue con los
-demás. Cuando esté, entra solo, sin tocar nada acá.
+DogReader todavía está en desarrollo (versión 0.1.0: abre, muestra y tiene
+marcadores; los formularios y los comentarios vienen después). Se instala
+con los demás, pero si en algún momento su `main` no compila, el
+instalador lo saltea y sigue con el resto.
 
 ## Instalar todo con un comando
 
@@ -140,6 +141,7 @@ de la sección *Dependencias* del README de cada uno; en resumen:
 | OtterNews | `libxml2-dev glib-networking ca-certificates` | |
 | CrowFiler | `gvfs zip unzip xterm` | `libvte-dev` (terminal integrada), `ffmpegthumbnailer p7zip-full xarchiver` |
 | OwlEdit | `g++` | |
+| DogReader | `libpoppler-glib-dev` | |
 
 **Slackware 15.0** (32 o 64 bits) — casi todo viene en la instalación
 completa (series a, ap, d, l, n y x). Lo único que hay que bajar de
@@ -272,7 +274,7 @@ Cada programa queda para los tipos de archivo que declara en su lanzador:
 | OwlEdit | texto y código (C, Python, shell, Markdown, HTML, JSON…) |
 | CrowFiler | carpetas; en XFCE, además, queda como administrador de archivos en *Aplicaciones preferidas* |
 | PelicanMail | correos guardados (`.eml`) |
-| DogReader | PDF (cuando esté publicado) |
+| DogReader | PDF |
 
 RhinoChat y OtterNews no abren archivos, así que no cambian nada.
 
@@ -295,13 +297,14 @@ archivos, por ejemplo).
   `--jobs 2`.
 - OwlEdit trae Scintilla, que está en C++: es el que más tarda la primera
   vez (unos minutos). Los demás compilan en segundos.
-- No hace falta nada fuera de Slackware salvo libstrophe para RhinoChat.
+- No hace falta nada fuera de Slackware salvo libstrophe para RhinoChat
+  (DogReader usa el poppler que ya trae Slackware 15.0).
 
 ## Probado
 
 - **Ubuntu 24.04**, desde cero (sin git ni compilador): `sh
   herd-install.sh --deps` instala git y las dependencias con apt, y
-  compila e instala los seis publicados; la categoría «Herd» aparece en los
+  compila e instala los siete; la categoría «Herd» aparece en los
   menús de XFCE y LXDE. `defaults` y `defaults --undo`, comprobados con
   `xdg-mime`, sobre asociaciones anteriores (eog, gedit, Thunar). También `update`, `uninstall`, `--dry-run`, `make`
   / `make install` / `make uninstall`, y `--offline --prefix ~/.local`

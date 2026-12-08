@@ -210,6 +210,7 @@ fi
 # nuevo), se leen los PC_DEPS / DEB_PKGS / SLACK_SBO del install.sh de su
 # repo, sin ejecutarlo.
 #
+#   DEVEL   en desarrollo: si no compila, se saltea sin cortar lo demás
 #   PC      módulos de pkg-config que hacen falta para compilar
 #   TOOLS   programas para compilar, además de gcc, make y pkg-config
 #   DEB     paquetes de Debian/Ubuntu (apt)
@@ -266,6 +267,9 @@ cmd:xarchiver:mirar adentro de un comprimido:xarchiver:xarchiver (SBo)" ;;
         SLACK="gtk+2, glib2 (serie l); gcc, gcc-g++, make, pkg-config, gettext-tools (serie d)" ;;
     dogreader)
         NAME=DogReader; DESC="lector de PDF con formularios y comentarios"
+        PC="gtk+-2.0 gio-2.0 poppler-glib"
+        DEB="build-essential pkg-config gettext libgtk2.0-dev libpoppler-glib-dev"
+        SLACK="gtk+2, glib2, poppler, poppler-data, shared-mime-info (serie l); xdg-utils (x); gcc, make, pkg-config, gettext-tools (d)"
         DEVEL=yes ;;
     *)  return 1 ;;
     esac
@@ -464,6 +468,8 @@ fetch() {
     app=$1; fresh=${2:-}
     dir=$SRC/$app
     if [ -d "$dir/.git" ]; then
+        # sin Makefile (un programa que recién empezaba): trae lo último
+        [ -f "$dir/Makefile" ] || fresh=fresh
         if [ "$fresh" = fresh ] && [ $OFFLINE = no ]; then
             say "  $app: actualizando con git"
             if run git -C "$dir" fetch -q --depth 1 origin main; then
