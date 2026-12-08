@@ -274,10 +274,10 @@ cmd:xarchiver:mirar adentro de un comprimido:xarchiver:xarchiver (SBo)" ;;
         DEVEL=yes ;;
     batradio)
         NAME=BatRadio; DESC="radio por internet, al estilo Goodvibes"
-        PC="gtk+-2.0 gstreamer-1.0 gstreamer-pbutils-1.0 libcurl"
-        DEB="build-essential pkg-config gettext libgtk2.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libcurl4-openssl-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
+        PC="gtk+-2.0 gstreamer-1.0 gstreamer-pbutils-1.0 libcurl json-glib-1.0"
+        DEB="build-essential pkg-config gettext libgtk2.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libcurl4-openssl-dev libjson-glib-dev iso-codes gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
         DEB_OPT="gstreamer1.0-libav gstreamer1.0-plugins-bad"
-        SLACK="gtk+2, glib2, gstreamer, gst-plugins-base, gst-plugins-good, glib-networking (serie l); curl (n); xdg-utils (x); gcc, make, pkg-config, gettext-tools (d)"
+        SLACK="gtk+2, glib2, gstreamer, gst-plugins-base, gst-plugins-good, glib-networking, json-glib, iso-codes (serie l); curl (n); xdg-utils (x); gcc, make, pkg-config, gettext-tools (d)"
         OPT="file:/usr/lib*/gstreamer-1.0/libgstlibav.so /usr/lib/*/gstreamer-1.0/libgstlibav.so:radios en AAC:gstreamer1.0-libav:gst-plugins-libav (serie l)
 file:/usr/lib*/gstreamer-1.0/libgsthls.so /usr/lib/*/gstreamer-1.0/libgsthls.so:radios en HLS (.m3u8):gstreamer1.0-plugins-bad:gst-plugins-bad-free (serie l)"
         DEVEL=yes ;;
