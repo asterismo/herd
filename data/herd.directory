@@ -2,10 +2,10 @@
 Version=1.0
 Type=Directory
 Name=Herd
-Comment=The Herd Desktop Suite: seven small GTK2 programs
-Comment[es]=La manada: siete programas chicos en GTK2
-Comment[pt]=A manada: sete programas pequenos em GTK2
-Comment[fr]=Le troupeau : sept petits programmes GTK2
-Comment[it]=Il branco: sette piccoli programmi GTK2
-Comment[de]=Die Herde: sieben kleine GTK2-Programme
+Comment=The Herd Desktop Suite: eight small GTK2 programs
+Comment[es]=La manada: ocho programas chicos en GTK2
+Comment[pt]=A manada: oito programas pequenos em GTK2
+Comment[fr]=Le troupeau : huit petits programmes GTK2
+Comment[it]=Il branco: otto piccoli programmi GTK2
+Comment[de]=Die Herde: acht kleine GTK2-Programme
 Icon=applications-other

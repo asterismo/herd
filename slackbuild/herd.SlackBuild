@@ -1,7 +1,7 @@
 #!/bin/bash
 # Slackware build script para herd: la categoría «Herd» del menú (XFCE,
 # LXDE y WindowMaker) y el instalador. No compila
-# nada: los siete programas van cada uno en su paquete (herd-app.SlackBuild).
+# nada: los ocho programas van cada uno en su paquete (herd-app.SlackBuild).
 #
 # Lo usa herd-install.sh --package. A mano, como root, desde esta carpeta:
 #   ./herd.SlackBuild

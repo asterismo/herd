@@ -1,6 +1,6 @@
 #!/bin/sh
 # herd-install.sh - instala la manada: Herd Desktop Suite (Santiago Roland
-# Alvarez (@asterismo)). Siete programas chicos en C con GTK+ 2.
+# Alvarez (@asterismo)). Ocho programas chicos en C con GTK+ 2.
 #
 # Uso:  sh herd-install.sh [ACCIÓN] [OPCIONES] [PROGRAMA...]
 #
@@ -42,7 +42,8 @@
 #   -h, --help
 #
 # Programas: lynxview rhinochat pelicanmail otternews crowfiler owledit
-#            dogreader (en desarrollo: si no está o no compila, se saltea)
+#            dogreader batradio (en desarrollo: si no está o no compila,
+#            se saltean)
 #
 # Compila de a uno y pide la contraseña de root (sudo o su) solo para
 # instalar. Funciona en Slackware 15.0 (32 y 64 bits) y en Debian/Ubuntu,
@@ -50,7 +51,7 @@
 
 HERD_VERSION=1.0.0
 GITHUB=https://github.com/asterismo
-ALL_APPS="lynxview rhinochat pelicanmail otternews crowfiler owledit dogreader"
+ALL_APPS="lynxview rhinochat pelicanmail otternews crowfiler owledit dogreader batradio"
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 
@@ -270,6 +271,15 @@ cmd:xarchiver:mirar adentro de un comprimido:xarchiver:xarchiver (SBo)" ;;
         PC="gtk+-2.0 gio-2.0 poppler-glib"
         DEB="build-essential pkg-config gettext libgtk2.0-dev libpoppler-glib-dev"
         SLACK="gtk+2, glib2, poppler, poppler-data, shared-mime-info (serie l); xdg-utils (x); gcc, make, pkg-config, gettext-tools (d)"
+        DEVEL=yes ;;
+    batradio)
+        NAME=BatRadio; DESC="radio por internet, al estilo Goodvibes"
+        PC="gtk+-2.0 gstreamer-1.0 gstreamer-pbutils-1.0 libcurl"
+        DEB="build-essential pkg-config gettext libgtk2.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libcurl4-openssl-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
+        DEB_OPT="gstreamer1.0-libav gstreamer1.0-plugins-bad"
+        SLACK="gtk+2, glib2, gstreamer, gst-plugins-base, gst-plugins-good, glib-networking (serie l); curl (n); xdg-utils (x); gcc, make, pkg-config, gettext-tools (d)"
+        OPT="file:/usr/lib*/gstreamer-1.0/libgstlibav.so /usr/lib/*/gstreamer-1.0/libgstlibav.so:radios en AAC:gstreamer1.0-libav:gst-plugins-libav (serie l)
+file:/usr/lib*/gstreamer-1.0/libgsthls.so /usr/lib/*/gstreamer-1.0/libgsthls.so:radios en HLS (.m3u8):gstreamer1.0-plugins-bad:gst-plugins-bad-free (serie l)"
         DEVEL=yes ;;
     *)  return 1 ;;
     esac
@@ -864,7 +874,8 @@ uninstall_menu() {
 # ---- programas predeterminados ----------------------------------------
 # Cada programa queda como predeterminado para los tipos de archivo que
 # declara en su lanzador (MimeType=): imágenes LynxView, texto OwlEdit,
-# carpetas CrowFiler, .eml PelicanMail, PDF DogReader. Se escribe en
+# carpetas CrowFiler, .eml PelicanMail, PDF DogReader, listas de radios
+# (.m3u, .pls) BatRadio. Se escribe en
 # mimeapps.list (el estándar de freedesktop: lo leen xdg-open, XFCE, LXDE y
 # los diálogos «Abrir con»). En XFCE, además, CrowFiler queda como
 # administrador de archivos de «Aplicaciones preferidas» (helpers.rc).
@@ -967,6 +978,7 @@ set_defaults() {   # set_defaults PROGRAMA...
             crowfiler)   what="carpetas" ;;
             pelicanmail) what="correos guardados (.eml)" ;;
             dogreader)   what="PDF" ;;
+            batradio)    what="listas de radios (.m3u, .pls, .xspf)" ;;
             *)           what="sus archivos" ;;
         esac
         if [ $n -eq 1 ]; then say "  $NAME: $what"; else say "  $NAME: $what ($n tipos)"; fi

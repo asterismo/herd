@@ -1,9 +1,9 @@
 # Herd Desktop Suite
 
-*La manada entera, con un solo comando.* — *Seven small, fast, old-school
+*La manada entera, con un solo comando.* — *Eight small, fast, old-school
 GTK2 apps in C, with one installer.*
 
-Herd junta a los siete programas de la familia: chicos, rápidos, escritos
+Herd junta a los ocho programas de la familia: chicos, rápidos, escritos
 en C con GTK+ 2 y con el mismo aspecto de siempre (íconos al estilo
 GNUstep / WindowMaker, cada uno con su animal). Andan bien en máquinas
 viejas, con poca memoria, y en Slackware 15.0 de 32 bits.
@@ -24,13 +24,17 @@ Slackware y juntarlos en una categoría **Herd** del menú.
 | <img src="https://raw.githubusercontent.com/asterismo/crowfiler/main/data/icons/hicolor/48x48/apps/crowfiler-logo.png" width="48" alt=""> | [**CrowFiler**](https://github.com/asterismo/crowfiler) | administrador de archivos a medio camino entre ROX-Filer y PCManFM, con terminal abajo |
 | <img src="https://raw.githubusercontent.com/asterismo/owledit/main/data/icons/hicolor/48x48/apps/owledit-logo.png" width="48" alt=""> | [**OwlEdit**](https://github.com/asterismo/owledit) | editor de texto al estilo Geany, con resaltado y edición en varias columnas |
 | <img src="https://raw.githubusercontent.com/asterismo/dogreader/main/data/icons/hicolor/48x48/apps/dogreader-logo.png" width="48" alt=""> | [**DogReader**](https://github.com/asterismo/dogreader) | lector de PDF con formularios y comentarios (*en desarrollo*) |
+| <img src="https://raw.githubusercontent.com/asterismo/batradio/main/data/icons/hicolor/48x48/apps/batradio-logo.png" width="48" alt=""> | [**BatRadio**](https://github.com/asterismo/batradio) | radio por internet al estilo Goodvibes: lista de radios, el tema que suena, reconexión sola (*en desarrollo*) |
 
 Todos se compilan e instalan igual (`make`, `make install`,
 `make uninstall`), así que el instalador los trata a todos igual.
-DogReader todavía está en desarrollo (versión 0.1.0: abre, muestra y tiene
-marcadores; los formularios y los comentarios vienen después). Se instala
+DogReader y BatRadio todavía están en desarrollo. DogReader (versión
+0.1.0) abre, muestra y tiene marcadores; los formularios y los comentarios
+vienen después. BatRadio (versión 0.1.0) ya escucha radios de una lista,
+con el tema que suena y reconexión automática; el buscador de Radio
+Browser, el ecualizador, grabar y la bandeja vienen después. Se instalan
 con los demás, pero si en algún momento su `main` no compila, el
-instalador lo saltea y sigue con el resto.
+instalador los saltea y sigue con el resto.
 
 ## Instalar todo con un comando
 
@@ -43,7 +47,7 @@ sh herd-install.sh --deps
 Eso es todo. El instalador:
 
 1. detecta el sistema (Slackware 15.0 de 32 o 64 bits, o Debian/Ubuntu);
-2. baja los siete programas a `~/.cache/herd` (con `git clone`, o el
+2. baja los ocho programas a `~/.cache/herd` (con `git clone`, o el
    tarball de GitHub si no hay git);
 3. muestra qué dependencias faltan para cada uno y el comando para
    instalarlas; con `--deps` las instala solo (con `apt` en
@@ -64,7 +68,7 @@ tar xzf herd.tar.gz && cd herd-main && sh herd-install.sh --deps
 Con `make` es lo mismo, como en cada programa de la familia:
 
 ```sh
-make                 # baja y compila los siete (sin instalar)
+make                 # baja y compila los ocho (sin instalar)
 sudo make install    # compila e instala; PREFIX=/usr/local por defecto
 sudo make uninstall  # desinstala solo los programas
 ```
@@ -142,6 +146,7 @@ de la sección *Dependencias* del README de cada uno; en resumen:
 | CrowFiler | `gvfs zip unzip xterm` | `libvte-dev` (terminal integrada), `ffmpegthumbnailer p7zip-full xarchiver` |
 | OwlEdit | `g++` | |
 | DogReader | `libpoppler-glib-dev` | |
+| BatRadio | `libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libcurl4-openssl-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good` | `gstreamer1.0-libav` (radios en AAC), `gstreamer1.0-plugins-bad` (HLS) |
 
 **Slackware 15.0** (32 o 64 bits) — casi todo viene en la instalación
 completa (series a, ap, d, l, n y x). Lo único que hay que bajar de
@@ -169,7 +174,7 @@ sh herd-install.sh --deps --package
 ```
 
 Para cada programa arma un `.txz` con `slackbuild/herd-app.SlackBuild` (uno
-general para los siete, al estilo de SlackBuilds.org: detecta i586/i686 o
+general para los ocho, al estilo de SlackBuilds.org: detecta i586/i686 o
 x86_64, compila con `PREFIX=/usr`, de a un archivo, y usa el `slack-desc`
 de cada programa), y lo instala con `upgradepkg --install-new`. La
 categoría del menú va en su propio paquete, `herd`
@@ -224,7 +229,7 @@ Slackware, si están instalados como paquetes, los actualiza como paquetes
 ## Desinstalar
 
 ```sh
-sh herd-install.sh uninstall              # los siete
+sh herd-install.sh uninstall              # los ocho
 sh herd-install.sh uninstall pelicanmail  # uno
 sudo make uninstall                       # lo mismo, con make
 ```
@@ -240,7 +245,7 @@ está el `./uninstall.sh --purge` de su código.
 ## El menú «Herd»
 
 Además de aparecer cada uno en su categoría (Gráficos, Internet,
-Accesorios, Sistema), los siete quedan juntos en una categoría **Herd**:
+Accesorios, Sistema, Multimedia), los ocho quedan juntos en una categoría **Herd**:
 
 - **XFCE y LXDE**: aparece sola. Se instala `herd.menu` en
   `/etc/xdg/menus/applications-merged/`, `xfce-applications-merged/` y
@@ -275,6 +280,7 @@ Cada programa queda para los tipos de archivo que declara en su lanzador:
 | CrowFiler | carpetas; en XFCE, además, queda como administrador de archivos en *Aplicaciones preferidas* |
 | PelicanMail | correos guardados (`.eml`) |
 | DogReader | PDF |
+| BatRadio | listas de radios (`.m3u`, `.pls`, `.xspf`) |
 
 RhinoChat y OtterNews no abren archivos, así que no cambian nada.
 
@@ -298,14 +304,15 @@ archivos, por ejemplo).
 - OwlEdit trae Scintilla, que está en C++: es el que más tarda la primera
   vez (unos minutos). Los demás compilan en segundos.
 - No hace falta nada fuera de Slackware salvo libstrophe para RhinoChat
-  (DogReader usa el poppler que ya trae Slackware 15.0).
+  (DogReader usa el poppler que ya trae Slackware 15.0, y BatRadio, el
+  GStreamer y el curl).
 
 ## Probado
 
 - **Ubuntu 24.04**, desde cero (sin git ni compilador): `sh
   herd-install.sh --deps` instala git y las dependencias con apt, y
-  compila e instala los siete; la categoría «Herd» aparece en los
-  menús de XFCE y LXDE. `defaults` y `defaults --undo`, comprobados con
+  compila e instala los siete que había entonces (antes de BatRadio); la
+  categoría «Herd» aparece en los menús de XFCE y LXDE. `defaults` y `defaults --undo`, comprobados con
   `xdg-mime`, sobre asociaciones anteriores (eog, gedit, Thunar). También `update`, `uninstall`, `--dry-run`, `make`
   / `make install` / `make uninstall`, y `--offline --prefix ~/.local`
   (sin red, sin git y sin root) con los tarballs de `download`.
@@ -322,7 +329,7 @@ herd-install.sh                el instalador (sh POSIX)
 Makefile                       make / make install / make uninstall
 data/herd.menu                 la categoría «Herd» (XFCE, LXDE)
 data/herd.directory            la categoría, con su descripción en seis idiomas
-data/wmaker-menu               el submenú de WindowMaker, con los siete
+data/wmaker-menu               el submenú de WindowMaker, con los ocho
 slackbuild/herd-app.SlackBuild el SlackBuild general de los programas
 slackbuild/herd.SlackBuild     el paquete herd (menú e instalador)
 slackbuild/slack-desc, ...     descripción, doinst.sh y .info
