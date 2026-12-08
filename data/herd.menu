@@ -1,0 +1,23 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- Herd Desktop Suite: junta los siete programas en la categoría «Herd».
+     Va en /etc/xdg/menus/applications-merged/ y, como cada menú lee la
+     carpeta NOMBRE-merged que tiene al lado, también en
+     xfce-applications-merged/ (XFCE) y lxde-applications-merged/ (LXDE).
+     Cada programa sigue apareciendo también en su categoría de siempre. -->
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>Herd</Name>
+    <Directory>herd.directory</Directory>
+    <Include>
+      <Filename>lynxview.desktop</Filename>
+      <Filename>rhinochat.desktop</Filename>
+      <Filename>pelicanmail.desktop</Filename>
+      <Filename>otternews.desktop</Filename>
+      <Filename>crowfiler.desktop</Filename>
+      <Filename>owledit.desktop</Filename>
+      <Filename>dogreader.desktop</Filename>
+    </Include>
+  </Menu>
+</Menu>

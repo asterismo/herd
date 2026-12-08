@@ -1,0 +1,134 @@
+#!/bin/bash
+# Slackware build script para cualquier programa de la manada (Herd Desktop
+# Suite): lynxview, rhinochat, pelicanmail, otternews, crowfiler, owledit y
+# dogreader. Sirve para Slackware 15.0 de 32 bits (i586/i686) y 64 bits
+# (x86_64). Arma un paquete .txz que se instala con installpkg (o
+# upgradepkg) y se quita con removepkg.
+#
+# Lo más simple, desde la carpeta de herd:   sh herd-install.sh --package
+# (baja el código, arma el tar.gz, corre este script e instala el paquete).
+#
+# A mano, como root, con el código en PRGNAM-VERSION.tar.gz en esta carpeta
+# (la carpeta de adentro se tiene que llamar PRGNAM-VERSION):
+#   PRGNAM=owledit VERSION=0.1.0 ./herd-app.SlackBuild
+#   upgradepkg --install-new /tmp/owledit-0.1.0-$ARCH-1_SBo.txz
+#
+# Variables: PRGNAM y VERSION (obligatorias), SRCTAR (el tar.gz, si está en
+# otro lado), MAKEJOBS (por defecto 1: compila de a un archivo, para
+# máquinas con poca RAM), PKGTYPE (txz), BUILD, TAG, TMP, OUTPUT.
+#
+# Usa el slack-desc y el doinst.sh que trae cada programa en su carpeta
+# slackbuild/; si no trae, los de esta carpeta.
+#
+# Copyright 2026 Santiago Roland Alvarez (@asterismo), Uruguay
+# All rights reserved.
+#
+# Redistribution and use of this script, with or without modification, is
+# permitted provided that the following conditions are met:
+#
+# 1. Redistributions of this script must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+#  THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS" AND ANY EXPRESS OR IMPLIED
+#  WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+#  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO
+#  EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+#  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+#  PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+#  OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+#  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+#  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+#  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PRGNAM=${PRGNAM:-$1}
+case "$PRGNAM" in
+  lynxview|rhinochat|pelicanmail|otternews|crowfiler|owledit|dogreader) ;;
+  *) echo "herd-app.SlackBuild: PRGNAM tiene que ser uno de la manada (lynxview, rhinochat, ...)" >&2
+     exit 1 ;;
+esac
+if [ -z "$VERSION" ]; then
+  echo "herd-app.SlackBuild: falta VERSION (la del Makefile del programa)" >&2
+  exit 1
+fi
+BUILD=${BUILD:-1}
+TAG=${TAG:-_SBo}
+PKGTYPE=${PKGTYPE:-txz}
+MAKEJOBS=${MAKEJOBS:-1}
+
+if [ -z "$ARCH" ]; then
+  case "$( uname -m )" in
+    i?86) ARCH=i586 ;;
+    arm*) ARCH=arm ;;
+       *) ARCH=$( uname -m ) ;;
+  esac
+fi
+
+if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
+  echo "$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
+  exit 0
+fi
+
+TMP=${TMP:-/tmp/SBo}
+PKG=$TMP/package-$PRGNAM
+OUTPUT=${OUTPUT:-/tmp}
+SRCTAR=${SRCTAR:-$CWD/$PRGNAM-$VERSION.tar.gz}
+
+if [ "$ARCH" = "i586" ]; then
+  SLKCFLAGS="-O2 -march=i586 -mtune=i686"
+elif [ "$ARCH" = "i686" ]; then
+  SLKCFLAGS="-O2 -march=i686 -mtune=i686"
+elif [ "$ARCH" = "x86_64" ]; then
+  SLKCFLAGS="-O2 -fPIC"
+else
+  SLKCFLAGS="-O2"
+fi
+
+set -e
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+cd $TMP
+rm -rf $PRGNAM-$VERSION
+tar xvf $SRCTAR
+cd $PRGNAM-$VERSION
+chown -R root:root .
+find -L . \
+ \( -perm 777 -o -perm 775 -o -perm 750 -o -perm 711 -o -perm 555 \
+  -o -perm 511 \) -exec chmod 755 {} \; -o \
+ \( -perm 666 -o -perm 664 -o -perm 640 -o -perm 600 -o -perm 444 \
+  -o -perm 440 -o -perm 400 \) -exec chmod 644 {} \;
+
+# PREFIX=/usr también al compilar: el programa guarda adentro dónde están
+# sus íconos y sus traducciones. Las traducciones (.mo) se compilan si está
+# msgfmt (gettext-tools). make -j$MAKEJOBS sin MAKEFLAGS del entorno.
+unset MAKEFLAGS MFLAGS
+make -j$MAKEJOBS CFLAGS="$SLKCFLAGS" CXXFLAGS="$SLKCFLAGS" PREFIX=/usr
+make install PREFIX=/usr DESTDIR=$PKG
+
+find $PKG -print0 | xargs -0 file | grep -e "executable" -e "shared object" | grep ELF \
+  | cut -f 1 -d : | xargs strip --strip-unneeded 2> /dev/null || true
+
+mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
+cp -a README.md COPYING $PKG/usr/doc/$PRGNAM-$VERSION
+# licencias del código de terceros que viene incluido (Scintilla, libomemo-c...)
+[ -f scintilla/License.txt ] && cp -a scintilla/License.txt $PKG/usr/doc/$PRGNAM-$VERSION/LICENSE-Scintilla.txt
+[ -f lexilla/License.txt ] && cp -a lexilla/License.txt $PKG/usr/doc/$PRGNAM-$VERSION/LICENSE-Lexilla.txt
+[ -f third_party/README.md ] && cp -a third_party/README.md $PKG/usr/doc/$PRGNAM-$VERSION/third_party-README.md
+cat $CWD/herd-app.SlackBuild > $PKG/usr/doc/$PRGNAM-$VERSION/herd-app.SlackBuild
+
+mkdir -p $PKG/install
+if [ -f slackbuild/slack-desc ]; then
+  cat slackbuild/slack-desc > $PKG/install/slack-desc
+else
+  sed "s/^APP:/$PRGNAM:/; s/@APP@/$PRGNAM/g" $CWD/slack-desc.app > $PKG/install/slack-desc
+fi
+if [ -f slackbuild/doinst.sh ]; then
+  cat slackbuild/doinst.sh > $PKG/install/doinst.sh
+else
+  cat $CWD/doinst.sh > $PKG/install/doinst.sh
+fi
+
+cd $PKG
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE
