@@ -1,0 +1,9 @@
+("Herd",
+  ("LynxView", EXEC, "lynxview"),
+  ("RhinoChat", EXEC, "rhinochat"),
+  ("PelicanMail", EXEC, "pelicanmail"),
+  ("OtterNews", EXEC, "otternews"),
+  ("CrowFiler", EXEC, "crowfiler"),
+  ("OwlEdit", EXEC, "owledit"),
+  ("DogReader", EXEC, "dogreader")
+)
