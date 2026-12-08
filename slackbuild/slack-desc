@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+    |-----handy-ruler------------------------------------------------------|
+herd: herd (Herd Desktop Suite: la categoria Herd del menu)
+herd:
+herd: Junta en una categoria "Herd" del menu (XFCE, LXDE y WindowMaker) a
+herd: los siete programas de la manada: LynxView, RhinoChat, PelicanMail,
+herd: OtterNews, CrowFiler, OwlEdit y DogReader, y trae el instalador
+herd: herd-install.sh. Los programas van en sus propios paquetes
+herd: (herd-install.sh --package los arma).
+herd:
+herd: Homepage: https://github.com/asterismo/herd
+herd:
+herd:
